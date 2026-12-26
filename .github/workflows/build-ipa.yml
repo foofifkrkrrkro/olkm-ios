@@ -1,0 +1,52 @@
+name: build-unsigned-ipa
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned archive
+        run: |
+          xcodebuild \
+            -project OLKM.xcodeproj \
+            -scheme OLKM \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/OLKM.xcarchive \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=NO
+
+      - name: Package unsigned ipa
+        run: |
+          mkdir -p build/Payload
+          cp -R build/OLKM.xcarchive/Products/Applications/OLKM.app build/Payload/
+          cd build
+          zip -qry OLKM-unsigned.ipa Payload
+          ls -lh OLKM-unsigned.ipa
+
+      - name: Upload ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: OLKM-unsigned-ipa
+          path: build/OLKM-unsigned.ipa
+          if-no-files-found: error

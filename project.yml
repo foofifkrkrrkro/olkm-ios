@@ -1,0 +1,36 @@
+name: OLKM
+options:
+  bundleIdPrefix: com.moustache
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+targets:
+  OLKM:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: OLKM
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.moustache.olkm
+        PRODUCT_NAME: OLKM
+        INFOPLIST_FILE: OLKM/Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGNING_ALLOWED: NO
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
+schemes:
+  OLKM:
+    build:
+      targets:
+        OLKM: all
+    run:
+      config: Debug
