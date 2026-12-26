@@ -1,0 +1,35 @@
+workflows:
+  olkm-unsigned-ipa:
+    name: OLKM 未签名 ipa
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      vars:
+        XCODE_SCHEME: "OLKM"
+    scripts:
+      - name: 安装 XcodeGen
+        script: brew install xcodegen
+      - name: 生成 Xcode 工程
+        script: xcodegen generate
+      - name: 编译（不签名）
+        script: |
+          xcodebuild \
+            -project OLKM.xcodeproj \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/OLKM.xcarchive \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=NO
+      - name: 打包成 ipa
+        script: |
+          mkdir -p build/Payload
+          cp -R build/OLKM.xcarchive/Products/Applications/OLKM.app build/Payload/
+          cd build
+          zip -qry OLKM-unsigned.ipa Payload
+          ls -lh OLKM-unsigned.ipa
+    artifacts:
+      - build/OLKM-unsigned.ipa
